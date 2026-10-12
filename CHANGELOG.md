@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Type `checkout_appearance.show_return_button` for the upcoming merchant release. Hides manual return/cancel buttons, independently of automatic success redirects.
+- Type `checkout_appearance.show_return_button` for merchant 8.1.4+. Hides manual return/cancel buttons, independently of automatic success redirects.
 - Test explicit false/true wire values and compare SDK versions to package metadata instead of stale hard-coded release numbers.
 
 ## 2.7.0 - 2026-10-06

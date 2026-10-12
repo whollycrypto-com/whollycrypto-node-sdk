@@ -24,7 +24,7 @@ export interface CheckoutAppearanceOverride {
   messages?: Partial<Record<'en' | 'de' | 'es' | 'pt-BR' | 'it' | 'ru' | 'zh-CN' | 'fr' | 'ko' | 'ja', Partial<Record<CheckoutState, string>>>>;
   support_email?: string; support_url?: string; terms_url?: string; privacy_url?: string;
   return_button_text?: string;
-  /** Upcoming merchant release: hide manual return/cancel buttons, not automatic success redirects. */
+  /** Merchant 8.1.4+: hide manual return/cancel buttons, not automatic success redirects. */
   show_return_button?: boolean;
 }
 /** Store filter: 5.4.0+ ignores inactive/unaccepted choices, defaults if none match.
