@@ -11,6 +11,9 @@ operator.adjustCredits('id',{amount:5,note:'Test',request_id:'id'},'request-key-
 void [operatorExample,missingPassword,invitationPassword];
 const client: NamedClient = new Client('https://api.example.com','fixture');
 const invoice: InvoiceCreate = {amount:'1.00',currency:'EUR',language:'pt-BR',checkout_appearance:{show_project_name:true,show_store_name:false,intro:'Hello',intro_font_size:18,theme:'dim',images:{logo_light:{store_id:'fixture'}},messages:{en:{paid:'Thanks'},'pt-BR':{paid:'Valeu!'},'zh-CN':{paid:'谢谢'},ja:{paid:'ありがとう'}}}};
+invoice.checkout_appearance!.show_return_button=false;
+// @ts-expect-error Return button visibility must be a boolean, not a string.
+invoice.checkout_appearance!.show_return_button='false';
 invoice.payment_methods=[{chain_slug:'ethereum',asset_ids:['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa']},{chain_slug:'bitcoin',payment_rail:'lightning'}];
 invoice.payment_methods=[{chain_slug:'ethereum',asset_tickers:['USDC','USDT']},{chain_slug:'bitcoin',payment_rail:'lightning',asset_tickers:['BTC']}];
 // @ts-expect-error Select tickers or UUIDs, not both.

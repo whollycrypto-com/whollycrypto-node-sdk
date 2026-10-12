@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Type `checkout_appearance.show_return_button` for the upcoming merchant release. Hides manual return/cancel buttons, independently of automatic success redirects.
+- Test explicit false/true wire values and compare SDK versions to package metadata instead of stale hard-coded release numbers.
+
 ## 2.7.0 - 2026-10-06
 
 - Add a separate Marketplace client for merchant 8.0.0: 45 scoped routes for vendors, allocations, protected balances, payout approval, policies and signed events.

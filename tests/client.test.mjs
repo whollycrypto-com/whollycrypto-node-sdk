@@ -7,10 +7,11 @@ import DefaultClient,{Client,CheckoutClient,HTTPResponse,HTTPRequest,APIError,In
 import {PROJECT,STORE,INVOICE,ASSET,TOKEN,FakeTransport,reply,invoke} from './helpers.mjs';
 const make=(transport,options={})=>new Client('https://api.example.test',TOKEN,{transport,...options});
 const fixture=JSON.parse(await readFile(new URL('./fixtures/api-v1.json',import.meta.url),'utf8'));
+const manifest=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
 
 test('ESM and CommonJS use the same classes and version',()=>{
   const sdk=createRequire(import.meta.url)('whollycrypto');
-  assert.equal(VERSION,'2.6.0');assert.equal(DefaultClient,Client);assert.equal(sdk.Client,Client);
+  assert.equal(VERSION,manifest.version);assert.equal(DefaultClient,Client);assert.equal(sdk.Client,Client);
   assert.equal(sdk.APIError,APIError);assert.equal(sdk.default,Client);
 });
 test('all 18 merchant endpoints match public fixtures and authorization',async t=>{
@@ -37,6 +38,13 @@ test('amounts, canonical wire bytes and request snapshots stay exact',async()=>{
   const copy=request.body;copy.fill(0);assert.notEqual(request.body[0],0);
   assert.throws(()=>{request.headers.Authorization='changed';},TypeError);
   assert.equal(payload.amount,'0.123456789012345678901234567890');
+});
+test('checkout appearance preserves explicit return-button visibility',async()=>{
+  for(const shown of [false,true]){
+    const transport=new FakeTransport(reply());
+    await make(transport).createInvoice(PROJECT,STORE,{amount:'10.00',checkout_appearance:{show_return_button:shown}},'appearance-visibility');
+    assert.deepEqual(JSON.parse(transport.requests[0].body.toString()).checkout_appearance,{show_return_button:shown});
+  }
 });
 test('unsafe integers and fractional response literals retain their exact value',async()=>{
   const response=new HTTPResponse(200,{'content-type':'application/json'},Buffer.from('{"data":{"atomic":999999999999999999999999,"rate":0.1234567890123456789,"exponent":1e-30,"count":7,"amount":"0.000000000000000001"}}'));
