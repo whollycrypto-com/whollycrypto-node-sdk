@@ -46,3 +46,7 @@ const sequence: string=notice.sequence;
 // @ts-expect-error Signed notification fields are readonly.
 notice.payload.status='settled';
 void [example,fixed,dex,bad,mixed,sequence,APIError,HTTPTransport];
+
+invoice.checkout_appearance!.default_payment_tab='fiat';
+// @ts-expect-error Only the two checkout rails are supported.
+invoice.checkout_appearance!.default_payment_tab='card';

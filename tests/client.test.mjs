@@ -46,6 +46,12 @@ test('checkout appearance preserves explicit return-button visibility',async()=>
     assert.deepEqual(JSON.parse(transport.requests[0].body.toString()).checkout_appearance,{show_return_button:shown});
   }
 });
+test('default payment tab is preserved without starting a provider purchase',async()=>{
+  const transport=new FakeTransport(reply());
+  await make(transport).createInvoice(PROJECT,STORE,{amount:'10.00',checkout_appearance:{default_payment_tab:'fiat'}},'appearance-tab');
+  assert.deepEqual(JSON.parse(transport.requests[0].body.toString()).checkout_appearance,{default_payment_tab:'fiat'});
+  assert.equal(transport.requests.length,1);
+});
 test('unsafe integers and fractional response literals retain their exact value',async()=>{
   const response=new HTTPResponse(200,{'content-type':'application/json'},Buffer.from('{"data":{"atomic":999999999999999999999999,"rate":0.1234567890123456789,"exponent":1e-30,"count":7,"amount":"0.000000000000000001"}}'));
   const result=await make(new FakeTransport(response)).health();

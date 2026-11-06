@@ -20,6 +20,8 @@ export interface CheckoutAppearanceOverride {
   images?: Partial<Record<CheckoutImageKind, {store_id: UUID; kind?: CheckoutImageKind} | null>>;
   show_order_id?: boolean; show_description?: boolean; details_expanded?: boolean;
   show_project_name?: boolean; show_store_name?: boolean;
+  /** Merchant 9.2.1+: initial tab only; falls back to crypto when no on-ramp is eligible. */
+  default_payment_tab?: 'crypto' | 'fiat';
   featured_chains?: string[]; featured_asset_ids?: UUID[]; default_asset_id?: UUID | null;
   messages?: Partial<Record<'en' | 'de' | 'es' | 'pt-BR' | 'it' | 'ru' | 'zh-CN' | 'fr' | 'ko' | 'ja', Partial<Record<CheckoutState, string>>>>;
   support_email?: string; support_url?: string; terms_url?: string; privacy_url?: string;
