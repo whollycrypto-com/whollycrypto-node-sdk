@@ -24,8 +24,19 @@ test('conditional settings and asset edits keep the ETag and reject malformed va
   await assert.rejects(client.updateStore(PROJECT,STORE,{enabled:false},{ifMatch:'invalid'}),ValidationError);
 });
 
-test('all 50 merchant endpoints match public fixtures and authorization',async t=>{
-  assert.equal(fixture.endpoints.length,50);
+test('direct send uses a single authorized request and preserves the exact cap',async()=>{
+  const transport=new FakeTransport(reply()), client=make(transport);
+  const payload={transfer:{action:'sweep'},maximum_fee_atomic:'9007199254740993'};
+  await client.send(PROJECT,payload,'single-send');
+  await assert.rejects(client.send(PROJECT,{...payload,mode:'preview'},'wrong-mode'),ValidationError);
+  assert.equal(transport.requests.length,1);
+  const request=transport.requests[0];
+  assert.equal(request.headers['Idempotency-Key'],'single-send');
+  assert.deepEqual(JSON.parse(request.body.toString()),{...payload,mode:'direct'});
+});
+
+test('all 49 merchant endpoints match public fixtures and authorization',async t=>{
+  assert.equal(fixture.endpoints.length,49);
   for(const endpoint of fixture.endpoints)await t.test(endpoint.id,async()=>{
     const transport=new FakeTransport(reply(endpoint.response)),client=make(transport);
     const result=await invoke(client,endpoint.id,structuredClone(endpoint.body));
@@ -38,7 +49,7 @@ test('all 50 merchant endpoints match public fixtures and authorization',async t
     else assert.deepEqual(JSON.parse(request.body.toString()),endpoint.body);
     if(['save-sweep','update-address','delete-address'].includes(endpoint.id))
       assert.equal(request.headers['If-Match'],'"'+'a'.repeat(64)+'"');
-    assert.equal(request.headers['Idempotency-Key'],endpoint.id==='create-invoice'?'saved-order-1042':['create-project','create-store','cancel-invoice','resend-delivery','prepare-transfer','approve-transfer','cancel-transfer','create-address'].includes(endpoint.id)?'workspace-001':undefined);
+    assert.equal(request.headers['Idempotency-Key'],endpoint.id==='create-invoice'?'saved-order-1042':['create-project','create-store','cancel-invoice','resend-delivery','send-transfer','cancel-transfer','create-address'].includes(endpoint.id)?'workspace-001':undefined);
   });
 });
 test('amounts, canonical wire bytes and request snapshots stay exact',async()=>{

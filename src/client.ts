@@ -7,7 +7,7 @@ import {InvalidResponseError, ValidationError} from './errors.js';
 import type {ClientOptions, RequestOptions} from './options.js';
 import type {HTTPResponse} from './models.js';
 import type {InvoicePaymentFilters, InvoicePaymentPage} from './types.js';
-import type {TransferRequest, TransferApproval, SweepRule, GasCheck, AddressEntry, WorkspaceCreate, WorkspaceUpdate, WorkspaceProject, WorkspaceStore, WorkspacePage, WorkspaceCapabilities, OverviewFilters, APIObject, AssetPolicyUpdate, ConfirmationPolicyUpdate, CustomTokenRegistration, Envelope, Invoice, InvoiceCreate, InvoiceFilters, InvoicePage, InvoiceResult, ProjectPaymentAsset, Query, ReconciliationDetail, ReconciliationPage, RegisteredAsset, StoreAssetSelection, StoreAssetsResult, TokenFilters, TokenRegistration, Wallet} from './types.js';
+import type {TransferRequest, SweepRule, GasCheck, AddressEntry, WorkspaceCreate, WorkspaceUpdate, WorkspaceProject, WorkspaceStore, WorkspacePage, WorkspaceCapabilities, OverviewFilters, APIObject, AssetPolicyUpdate, ConfirmationPolicyUpdate, CustomTokenRegistration, Envelope, Invoice, InvoiceCreate, InvoiceFilters, InvoicePage, InvoiceResult, ProjectPaymentAsset, Query, ReconciliationDetail, ReconciliationPage, RegisteredAsset, StoreAssetSelection, StoreAssetsResult, TokenFilters, TokenRegistration, Wallet} from './types.js';
 
 const project = (id: string) => '/v1/projects/' + uuid(id);
 const store = (projectId: string, storeId: string) => project(projectId) + '/stores/' + uuid(storeId);
@@ -44,18 +44,28 @@ export class Client {
     return this.#http.request('GET', project(projectId) + '/treasury/transfers', {query: filters, options});
   }
 
-  async prepareTransfer(projectId: string, payload: TransferRequest, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
+  async previewTransfer(projectId: string, payload: TransferRequest, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
     if (typeof idempotencyKey !== 'string') throw new ValidationError('An explicit idempotency key is required.');
-    return this.#http.request('POST', project(projectId) + '/treasury/transfers', {body: payload, idempotencyKey, options});
+    if ((payload.mode !== undefined && payload.mode !== 'preview') ||
+        (payload.transfer?.dry_run !== undefined && payload.transfer.dry_run !== true)) {
+      throw new ValidationError('Conflicting transfer mode.');
+    }
+    const body = {...payload, mode: 'preview'};
+    return this.#http.request('POST', project(projectId) + '/treasury/transfers', {body, idempotencyKey, options});
+  }
+
+  async send(projectId: string, payload: TransferRequest, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    if (typeof idempotencyKey !== 'string') throw new ValidationError('An explicit idempotency key is required.');
+    if ((payload.mode !== undefined && payload.mode !== 'direct') ||
+        (payload.transfer?.dry_run !== undefined && payload.transfer.dry_run !== false)) {
+      throw new ValidationError('Conflicting transfer mode.');
+    }
+    const body = {...payload, mode: 'direct'};
+    return this.#http.request('POST', project(projectId) + '/treasury/transfers', {body, idempotencyKey, options});
   }
 
   async getTransfer(projectId: string, transferId: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
     return this.#http.request('GET', project(projectId) + '/treasury/transfers/' + uuid(transferId), {options});
-  }
-
-  async approveTransfer(projectId: string, transferId: string, payload: TransferApproval, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
-    if (typeof idempotencyKey !== 'string') throw new ValidationError('An explicit idempotency key is required.');
-    return this.#http.request('POST', project(projectId) + '/treasury/transfers/' + uuid(transferId) + '/approve', {body: payload, idempotencyKey, options});
   }
 
   async cancelTransfer(projectId: string, transferId: string, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
