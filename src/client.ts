@@ -7,7 +7,7 @@ import {InvalidResponseError, ValidationError} from './errors.js';
 import type {ClientOptions, RequestOptions} from './options.js';
 import type {HTTPResponse} from './models.js';
 import type {InvoicePaymentFilters, InvoicePaymentPage} from './types.js';
-import type {WorkspaceCreate, WorkspaceUpdate, WorkspaceProject, WorkspaceStore, WorkspacePage, WorkspaceCapabilities, OverviewFilters, APIObject, AssetPolicyUpdate, ConfirmationPolicyUpdate, CustomTokenRegistration, Envelope, Invoice, InvoiceCreate, InvoiceFilters, InvoicePage, InvoiceResult, ProjectPaymentAsset, Query, ReconciliationDetail, ReconciliationPage, RegisteredAsset, StoreAssetSelection, StoreAssetsResult, TokenFilters, TokenRegistration, Wallet} from './types.js';
+import type {TransferRequest, TransferApproval, SweepRule, GasCheck, AddressEntry, WorkspaceCreate, WorkspaceUpdate, WorkspaceProject, WorkspaceStore, WorkspacePage, WorkspaceCapabilities, OverviewFilters, APIObject, AssetPolicyUpdate, ConfirmationPolicyUpdate, CustomTokenRegistration, Envelope, Invoice, InvoiceCreate, InvoiceFilters, InvoicePage, InvoiceResult, ProjectPaymentAsset, Query, ReconciliationDetail, ReconciliationPage, RegisteredAsset, StoreAssetSelection, StoreAssetsResult, TokenFilters, TokenRegistration, Wallet} from './types.js';
 
 const project = (id: string) => '/v1/projects/' + uuid(id);
 const store = (projectId: string, storeId: string) => project(projectId) + '/stores/' + uuid(storeId);
@@ -40,6 +40,82 @@ export class Client {
   async getInvoice(projectId: string, publicInvoiceId: string, options?: RequestOptions): Promise<InvoiceResult> {
     return this.#http.request('GET', project(projectId) + '/invoices/' + uuid(publicInvoiceId), {options});
   }
+  async listTransfers(projectId: string, filters?: Query, options?: RequestOptions): Promise<WorkspacePage<APIObject>> {
+    return this.#http.request('GET', project(projectId) + '/treasury/transfers', {query: filters, options});
+  }
+
+  async prepareTransfer(projectId: string, payload: TransferRequest, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    if (typeof idempotencyKey !== 'string') throw new ValidationError('An explicit idempotency key is required.');
+    return this.#http.request('POST', project(projectId) + '/treasury/transfers', {body: payload, idempotencyKey, options});
+  }
+
+  async getTransfer(projectId: string, transferId: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    return this.#http.request('GET', project(projectId) + '/treasury/transfers/' + uuid(transferId), {options});
+  }
+
+  async approveTransfer(projectId: string, transferId: string, payload: TransferApproval, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    if (typeof idempotencyKey !== 'string') throw new ValidationError('An explicit idempotency key is required.');
+    return this.#http.request('POST', project(projectId) + '/treasury/transfers/' + uuid(transferId) + '/approve', {body: payload, idempotencyKey, options});
+  }
+
+  async cancelTransfer(projectId: string, transferId: string, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    if (typeof idempotencyKey !== 'string') throw new ValidationError('An explicit idempotency key is required.');
+    return this.#http.request('POST', project(projectId) + '/treasury/transfers/' + uuid(transferId) + '/cancel', {body: {}, idempotencyKey, options});
+  }
+
+  async transferActivity(projectId: string, filters?: Query, options?: RequestOptions): Promise<WorkspacePage<APIObject>> {
+    return this.#http.request('GET', project(projectId) + '/treasury/activity', {query: filters, options});
+  }
+
+  async getActivityIntent(projectId: string, intentId: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    return this.#http.request('GET', project(projectId) + '/treasury/activity/' + uuid(intentId), {options});
+  }
+
+  async listSweeps(projectId: string, options?: RequestOptions): Promise<Envelope<APIObject[]> & {broadcast_enabled: boolean}> {
+    return this.#http.request('GET', project(projectId) + '/treasury/sweeps', {options});
+  }
+
+  async getSweep(projectId: string, assetId: string, options?: RequestOptions): Promise<Envelope<APIObject> & {etag: string}> {
+    return this.#http.request('GET', project(projectId) + '/treasury/sweeps/' + uuid(assetId), {options});
+  }
+
+  async saveSweep(projectId: string, assetId: string, payload: SweepRule, ifMatch: string, options?: RequestOptions): Promise<Envelope<APIObject> & {etag: string}> {
+    return this.#http.request('PUT', project(projectId) + '/treasury/sweeps/' + uuid(assetId), {body: payload, options: {...options, ifMatch}});
+  }
+
+  async checkSweepGas(projectId: string, assetId: string, payload: GasCheck, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    return this.#http.request('POST', project(projectId) + '/treasury/sweeps/' + uuid(assetId) + '/gas-check', {body: payload, options});
+  }
+
+  async listAddresses(filters?: Query, options?: RequestOptions): Promise<WorkspacePage<APIObject>> {
+    return this.#http.request('GET', '/v1/address-book', {query: filters, options});
+  }
+
+  async createAddress(payload: AddressEntry, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<APIObject> & {etag: string}> {
+    if (typeof idempotencyKey !== 'string') throw new ValidationError('An explicit idempotency key is required.');
+    return this.#http.request('POST', '/v1/address-book', {body: payload, idempotencyKey, options});
+  }
+
+  async getAddress(entryId: string, options?: RequestOptions): Promise<Envelope<APIObject> & {etag: string}> {
+    return this.#http.request('GET', '/v1/address-book/' + uuid(entryId), {options});
+  }
+
+  async updateAddress(entryId: string, payload: AddressEntry, ifMatch: string, options?: RequestOptions): Promise<Envelope<APIObject> & {etag: string}> {
+    return this.#http.request('PUT', '/v1/address-book/' + uuid(entryId), {body: payload, options: {...options, ifMatch}});
+  }
+
+  async deleteAddress(entryId: string, ifMatch: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    return this.#http.request('DELETE', '/v1/address-book/' + uuid(entryId), {options: {...options, ifMatch}});
+  }
+
+  async addressBalances(entryId: string, filters?: Query, options?: RequestOptions): Promise<WorkspacePage<APIObject>> {
+    return this.#http.request('GET', '/v1/address-book/' + uuid(entryId) + '/balances', {query: filters, options});
+  }
+
+  async refreshAddress(entryId: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    return this.#http.request('POST', '/v1/address-book/' + uuid(entryId) + '/refresh', {body: {}, options});
+  }
+
   async listProjects(filters?: Query, options?: RequestOptions): Promise<WorkspacePage<WorkspaceProject>> {
     return this.#http.request('GET', '/v1/projects', {query: filters, options});
   }

@@ -24,19 +24,21 @@ test('conditional settings and asset edits keep the ETag and reject malformed va
   await assert.rejects(client.updateStore(PROJECT,STORE,{enabled:false},{ifMatch:'invalid'}),ValidationError);
 });
 
-test('all 32 merchant endpoints match public fixtures and authorization',async t=>{
-  assert.equal(fixture.endpoints.length,32);
+test('all 50 merchant endpoints match public fixtures and authorization',async t=>{
+  assert.equal(fixture.endpoints.length,50);
   for(const endpoint of fixture.endpoints)await t.test(endpoint.id,async()=>{
     const transport=new FakeTransport(reply(endpoint.response)),client=make(transport);
     const result=await invoke(client,endpoint.id,structuredClone(endpoint.body));
     assert.deepEqual(result,endpoint.response);
     const request=transport.requests[0];
-    const expected=endpoint.path.replace('{project_id}',PROJECT).replace('{store_id}',STORE).replace('{invoice_id}',INVOICE).replace('{asset_id}',ASSET).replace('{delivery_id}',INVOICE);
+    const expected=endpoint.path.replace('{project_id}',PROJECT).replace('{store_id}',STORE).replace('{invoice_id}',INVOICE).replace('{asset_id}',ASSET).replace('{delivery_id}',INVOICE).replace('{transfer_id}',INVOICE).replace('{entry_id}',INVOICE).replace('{intent_id}',INVOICE);
     assert.equal(request.method,endpoint.method);assert.equal(new URL(request.url).pathname,expected);
     assert.equal(request.headers.Authorization,endpoint.access==='public'?undefined:'Bearer '+TOKEN);
     if(endpoint.body===null)assert.equal(request.body,undefined);
     else assert.deepEqual(JSON.parse(request.body.toString()),endpoint.body);
-    assert.equal(request.headers['Idempotency-Key'],endpoint.id==='create-invoice'?'saved-order-1042':['create-project','create-store','cancel-invoice','resend-delivery'].includes(endpoint.id)?'workspace-001':undefined);
+    if(['save-sweep','update-address','delete-address'].includes(endpoint.id))
+      assert.equal(request.headers['If-Match'],'"'+'a'.repeat(64)+'"');
+    assert.equal(request.headers['Idempotency-Key'],endpoint.id==='create-invoice'?'saved-order-1042':['create-project','create-store','cancel-invoice','resend-delivery','prepare-transfer','approve-transfer','cancel-transfer','create-address'].includes(endpoint.id)?'workspace-001':undefined);
   });
 });
 test('amounts, canonical wire bytes and request snapshots stay exact',async()=>{

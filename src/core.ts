@@ -32,7 +32,7 @@ export class JSONClient {
     const encoded = queryString(query);
     return this.#origin + path + (encoded ? '?' + encoded : '');
   }
-  async request<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH', path: string, params: {
+  async request<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, params: {
     query?: Query; body?: unknown; idempotencyKey?: string; authenticated?: boolean; options?: RequestOptions;
   } = {}): Promise<T> {
     this.#lastResponse = null;
@@ -46,7 +46,7 @@ export class JSONClient {
     }
     if (params.options?.ifMatch !== undefined) {
       const tag = params.options.ifMatch;
-      if (!['PUT','PATCH'].includes(method) || typeof tag !== 'string' || !/^"[a-f0-9]{64}"$/.test(tag))
+      if (!['PUT','PATCH','DELETE'].includes(method) || typeof tag !== 'string' || !/^"[a-f0-9]{64}"$/.test(tag))
         throw new ValidationError('Use the quoted ETag from the latest settings response.');
       headers['If-Match'] = tag;
     }
@@ -55,7 +55,7 @@ export class JSONClient {
         throw new ValidationError('Idempotency key must contain 1–128 visible ASCII characters without spaces.');
       headers['Idempotency-Key'] = params.idempotencyKey;
     }
-    const body = method === 'GET' ? undefined : encodeBody(params.body);
+    const body = method === 'GET' || method === 'DELETE' ? undefined : encodeBody(params.body);
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     const request = new HTTPRequest(method, this.url(path, params.query), headers, body);
     const retrySafe = method === 'GET' || (method === 'POST' && params.idempotencyKey !== undefined);

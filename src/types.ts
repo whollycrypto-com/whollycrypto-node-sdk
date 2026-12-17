@@ -47,6 +47,25 @@ export interface InvoiceCreate {
   metadata?: JsonObject | null; checkout_appearance?: CheckoutAppearanceOverride | null;
 }
 /** Known fields are typed; additional response fields remain accessible as unknown. */
+export type NetworkFeeTier = 'low' | 'medium' | 'priority';
+export interface TransferRequest {
+  transfer: {wallet_id: UUID; asset_id: UUID; destination_address: string; fee_tier: NetworkFeeTier;
+    custom_fee_rate_atomic?: string; dry_run?: boolean} &
+    ({action: 'send'; amount_atomic: string} | {action: 'sweep'; amount_atomic?: never});
+  native_reserve_atomic?: string;
+}
+export interface TransferApproval {expected_plan_hash: string; approval_challenge: UUID; confirm: true;}
+export interface GasCheck {
+  destination_address: string; minimum_amount_atomic: string; keep_amount_atomic?: string;
+  fee_tier: NetworkFeeTier; gas_reserve_transactions: number;
+}
+export interface SweepRule extends Omit<GasCheck, 'gas_reserve_transactions'> {
+  enabled: boolean; maximum_fee_percent?: string; gas_top_up_enabled?: boolean;
+  gas_reserve_transactions?: number; maximum_gas_top_up_atomic?: string;
+  daily_gas_budget_atomic?: string; gas_budget_currency?: string; daily_gas_budget_fiat?: string;
+}
+export type AddressEntry = {name: string; address: string; reference?: string; tags?: string[]; description?: string} &
+  ({chain_slug: string; asset_id?: never} | {asset_id: UUID; chain_slug?: never});
 export interface WorkspaceProject extends APIObject {
   project_id: UUID; name: string; enabled: boolean; updated_at: string; permissions: Record<string, boolean>;
 }
