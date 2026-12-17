@@ -47,7 +47,7 @@ export function queryString(query: Query | undefined): string {
   return pairs.join('&');
 }
 export function requestSignal(options: RequestOptions): AbortSignal | undefined {
-  if (!isObject(options) || Object.keys(options).some(key => key !== 'signal')
-      || (options.signal !== undefined && !(options.signal instanceof AbortSignal))) throw new ValidationError('Request options only accept an AbortSignal.');
+  if (!isObject(options) || Object.keys(options).some(key => key !== 'signal' && key !== 'ifMatch')
+      || (options.signal !== undefined && !(options.signal instanceof AbortSignal))) throw new ValidationError('Use signal and an optional ifMatch for conditional updates.');
   return options.signal;
 }

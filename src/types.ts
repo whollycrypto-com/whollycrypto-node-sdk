@@ -47,6 +47,22 @@ export interface InvoiceCreate {
   metadata?: JsonObject | null; checkout_appearance?: CheckoutAppearanceOverride | null;
 }
 /** Known fields are typed; additional response fields remain accessible as unknown. */
+export interface WorkspaceProject extends APIObject {
+  project_id: UUID; name: string; enabled: boolean; updated_at: string; permissions: Record<string, boolean>;
+}
+export interface WorkspaceStore extends WorkspaceProject {store_id: UUID; is_default: boolean; project_enabled: boolean;}
+export interface WorkspacePage<T> extends Envelope<T[]> {
+  pagination: {limit: number; offset: number; total: number; has_more: boolean}; next_cursor?: string;
+}
+export interface WorkspaceCapabilities extends APIObject {
+  api_version: string; version: string; access_level: 'read_only'|'read_write'; features: string[];
+  permissions: Record<string, boolean>; project_count: number;
+}
+export interface WorkspaceCreate { name: string; enabled?: boolean; }
+export type WorkspaceUpdate = WorkspaceCreate | {name?: string; enabled: boolean};
+export interface OverviewFilters extends Query {
+  from: string; to: string; timezone: string; basis: 'created_at' | 'settled_at'; store_id?: UUID;
+}
 export interface APIObject { [key: string]: unknown; }
 export type OperatorOnboarding =
   | {onboarding:'direct'; password:string; require_password_change?:boolean; send_invitation_email?:false}

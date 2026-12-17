@@ -224,6 +224,8 @@ These snippets assume an open client. Invoice paths use `invoice_id`, not intern
 
 ## API coverage
 
+See [merchant workspace discovery and edits](examples/workspace.md) for Wholly Crypto 9.4.3 and later. Read-only keys can list assigned projects and their stores without MCP. Workspace administration requires a separate grant.
+
 | Method | Purpose |
 | --- | --- |
 | `serviceInfo()` / `health()` | Public service/health; no token sent |
@@ -341,4 +343,4 @@ npm run check
 npm pack --ignore-scripts
 ```
 
-Tests use mocks and local HTTP/TLS servers, never live invoices or funds. OpenSSL is needed for temporary test certificates. The suite covers all 18 public merchant routes, precision, idempotency, callbacks, TLS, connection reuse and cancellation. See [maintenance notes](https://github.com/whollycrypto-com/whollycrypto-node-sdk/blob/main/docs/maintaining.md).
+Tests use mocks and local HTTP/TLS servers, never live invoices or funds. OpenSSL is needed for temporary test certificates. The suite covers all 32 public merchant routes, precision, idempotency, callbacks, TLS, connection reuse and cancellation. See [maintenance notes](https://github.com/whollycrypto-com/whollycrypto-node-sdk/blob/main/docs/maintaining.md).

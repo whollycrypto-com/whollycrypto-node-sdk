@@ -7,7 +7,7 @@ import {InvalidResponseError, ValidationError} from './errors.js';
 import type {ClientOptions, RequestOptions} from './options.js';
 import type {HTTPResponse} from './models.js';
 import type {InvoicePaymentFilters, InvoicePaymentPage} from './types.js';
-import type {APIObject, AssetPolicyUpdate, ConfirmationPolicyUpdate, CustomTokenRegistration, Envelope, Invoice, InvoiceCreate, InvoiceFilters, InvoicePage, InvoiceResult, ProjectPaymentAsset, Query, ReconciliationDetail, ReconciliationPage, RegisteredAsset, StoreAssetSelection, StoreAssetsResult, TokenFilters, TokenRegistration, Wallet} from './types.js';
+import type {WorkspaceCreate, WorkspaceUpdate, WorkspaceProject, WorkspaceStore, WorkspacePage, WorkspaceCapabilities, OverviewFilters, APIObject, AssetPolicyUpdate, ConfirmationPolicyUpdate, CustomTokenRegistration, Envelope, Invoice, InvoiceCreate, InvoiceFilters, InvoicePage, InvoiceResult, ProjectPaymentAsset, Query, ReconciliationDetail, ReconciliationPage, RegisteredAsset, StoreAssetSelection, StoreAssetsResult, TokenFilters, TokenRegistration, Wallet} from './types.js';
 
 const project = (id: string) => '/v1/projects/' + uuid(id);
 const store = (projectId: string, storeId: string) => project(projectId) + '/stores/' + uuid(storeId);
@@ -40,6 +40,66 @@ export class Client {
   async getInvoice(projectId: string, publicInvoiceId: string, options?: RequestOptions): Promise<InvoiceResult> {
     return this.#http.request('GET', project(projectId) + '/invoices/' + uuid(publicInvoiceId), {options});
   }
+  async listProjects(filters?: Query, options?: RequestOptions): Promise<WorkspacePage<WorkspaceProject>> {
+    return this.#http.request('GET', '/v1/projects', {query: filters, options});
+  }
+
+  async listStores(projectId: string, filters?: Query, options?: RequestOptions): Promise<WorkspacePage<WorkspaceStore>> {
+    return this.#http.request('GET', project(projectId) + '/stores', {query: filters, options});
+  }
+
+  async getCapabilities(options?: RequestOptions): Promise<Envelope<WorkspaceCapabilities>> {
+    return this.#http.request('GET', '/v1/capabilities', {options});
+  }
+
+  async getProject(projectId: string, options?: RequestOptions): Promise<Envelope<WorkspaceProject>> {
+    return this.#http.request('GET', project(projectId), {options});
+  }
+
+  async createProject(settings: WorkspaceCreate, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<WorkspaceProject>> {
+    if (typeof idempotencyKey !== 'string') throw new ValidationError('An explicit idempotency key is required.');
+    return this.#http.request('POST', '/v1/projects', {body: settings, idempotencyKey, options});
+  }
+
+  async updateProject(projectId: string, settings: WorkspaceUpdate, options?: RequestOptions): Promise<Envelope<WorkspaceProject>> {
+    return this.#http.request('PATCH', project(projectId), {body: settings, options});
+  }
+
+  async getStore(projectId: string, storeId: string, options?: RequestOptions): Promise<Envelope<WorkspaceStore>> {
+    return this.#http.request('GET', store(projectId, storeId), {options});
+  }
+
+  async createStore(projectId: string, settings: WorkspaceCreate, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<WorkspaceStore>> {
+    if (typeof idempotencyKey !== 'string') throw new ValidationError('An explicit idempotency key is required.');
+    return this.#http.request('POST', project(projectId) + '/stores', {body: settings, idempotencyKey, options});
+  }
+
+  async updateStore(projectId: string, storeId: string, settings: WorkspaceUpdate, options?: RequestOptions): Promise<Envelope<WorkspaceStore>> {
+    return this.#http.request('PATCH', store(projectId, storeId), {body: settings, options});
+  }
+
+  async getOverview(projectId: string, filters: OverviewFilters, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    return this.#http.request('GET', project(projectId) + '/reports/overview', {query: filters, options});
+  }
+
+  async listProjectPayments(projectId: string, filters?: Query, options?: RequestOptions): Promise<WorkspacePage<APIObject>> {
+    return this.#http.request('GET', project(projectId) + '/payments', {query: filters, options});
+  }
+
+  async cancelInvoice(projectId: string, invoiceId: string, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    if (typeof idempotencyKey !== 'string') throw new ValidationError('An explicit idempotency key is required.');
+    return this.#http.request('POST', project(projectId) + '/invoices/' + uuid(invoiceId) + '/cancel', {body: {}, idempotencyKey, options});
+  }
+
+  async listDeliveries(projectId: string, storeId: string, filters?: Query, options?: RequestOptions): Promise<WorkspacePage<APIObject>> {
+    return this.#http.request('GET', store(projectId, storeId) + '/deliveries', {query: filters, options});
+  }
+
+  async resendDelivery(projectId: string, storeId: string, deliveryId: string, idempotencyKey: string, options?: RequestOptions): Promise<Envelope<APIObject>> {
+    if (typeof idempotencyKey !== 'string') throw new ValidationError('An explicit idempotency key is required.');
+    return this.#http.request('POST', store(projectId, storeId) + '/deliveries/' + uuid(deliveryId) + '/resend', {body: {}, idempotencyKey, options});
+  }
+
   async listInvoices(projectId: string, filters?: InvoiceFilters, options?: RequestOptions): Promise<InvoicePage> {
     return this.#http.request('GET', project(projectId) + '/invoices', {query: filters, options});
   }

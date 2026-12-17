@@ -12,7 +12,7 @@ export interface ClientOptions {
   transport?: Transport;
 }
 export type ResolvedOptions = Readonly<Required<Omit<ClientOptions, 'transport' | 'ca'>> & {ca?: string}>;
-export interface RequestOptions { signal?: AbortSignal; }
+export interface RequestOptions { signal?: AbortSignal; ifMatch?: string; }
 export function resolveOptions(input: ClientOptions): ResolvedOptions {
   if (!isObject(input)) throw new ValidationError('Client options must be an object.');
   const allowed = ['timeoutMs','connectTimeoutMs','maxRetries','maxRetryDelayMs','maxResponseBytes','allowInsecureLocalhost','ca','transport'];

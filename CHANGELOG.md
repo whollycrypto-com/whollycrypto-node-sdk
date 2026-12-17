@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add 14 merchant workspace operations for Wholly Crypto 9.4.3, including discovery, reports, payment changes and delivery retries. Project, store and payment asset edits accept a conditional ETag.
+
 - Type `checkout_appearance.show_return_button` for merchant 8.1.4+. Hides manual return/cancel buttons, independently of automatic success redirects.
 - Test explicit false/true wire values and compare SDK versions to package metadata instead of stale hard-coded release numbers.
 

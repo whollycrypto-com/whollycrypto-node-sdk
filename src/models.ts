@@ -2,11 +2,11 @@ import {inspect} from 'node:util';
 import {ValidationError} from './errors.js';
 
 export class HTTPRequest {
-  readonly method: 'GET' | 'POST' | 'PUT';
+  readonly method: 'GET' | 'POST' | 'PUT' | 'PATCH';
   readonly url: string;
   readonly #headers: Readonly<Record<string, string>>;
   readonly #body: Buffer | undefined;
-  constructor(method: 'GET' | 'POST' | 'PUT', url: string, headers: Readonly<Record<string, string>>, body?: Uint8Array) {
+  constructor(method: 'GET' | 'POST' | 'PUT' | 'PATCH', url: string, headers: Readonly<Record<string, string>>, body?: Uint8Array) {
     this.method = method; this.url = url; this.#headers = Object.freeze({...headers});
     this.#body = body === undefined ? undefined : Buffer.from(body);
     Object.freeze(this);

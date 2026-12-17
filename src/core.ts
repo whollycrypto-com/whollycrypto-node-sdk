@@ -32,7 +32,7 @@ export class JSONClient {
     const encoded = queryString(query);
     return this.#origin + path + (encoded ? '?' + encoded : '');
   }
-  async request<T>(method: 'GET' | 'POST' | 'PUT', path: string, params: {
+  async request<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH', path: string, params: {
     query?: Query; body?: unknown; idempotencyKey?: string; authenticated?: boolean; options?: RequestOptions;
   } = {}): Promise<T> {
     this.#lastResponse = null;
@@ -43,6 +43,12 @@ export class JSONClient {
     if (params.authenticated !== false) {
       if (!this.#token) throw new ValidationError('This operation requires a merchant API token.');
       headers.Authorization = 'Bearer ' + this.#token;
+    }
+    if (params.options?.ifMatch !== undefined) {
+      const tag = params.options.ifMatch;
+      if (!['PUT','PATCH'].includes(method) || typeof tag !== 'string' || !/^"[a-f0-9]{64}"$/.test(tag))
+        throw new ValidationError('Use the quoted ETag from the latest settings response.');
+      headers['If-Match'] = tag;
     }
     if (params.idempotencyKey !== undefined) {
       if (typeof params.idempotencyKey !== 'string' || !/^[\x21-\x7e]{1,128}$/.test(params.idempotencyKey))
