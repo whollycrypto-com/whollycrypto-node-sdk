@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.1 - 2026-12-22
+
+- Publish the 2.8.0 SDK features on npm, including single-request transfers, fee previews, sweep rules and the address book for Wholly Crypto 9.4.5.
+- Update the SDK version and manual download link. The API and runtime requirements are unchanged from 2.8.0.
+
 ## 2.8.0 - 2026-12-17
 
 - Support 17 treasury and address book routes for Wholly Crypto 9.4.5. Use `send()` for a single authorized send, or preview without spending. Track transfers, configure sweeps and manage destinations with independent permissions.

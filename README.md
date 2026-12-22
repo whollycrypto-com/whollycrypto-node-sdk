@@ -10,7 +10,7 @@ Operator keys stay on your server and are never shared with hosted merchants.
 
 The official JavaScript and TypeScript client for your **self-hosted Wholly Crypto merchant API**. Create invoices, check payments, manage accepted assets and verify IPN/webhooks.
 
-One package. **Node.js 22+**, CommonJS and ES modules, built-in TypeScript declarations, **no runtime dependencies**. MIT licensed. SDK **2.8.0** targets merchant API **v1**, tested against the merchant **9.4.5** API contract. SDK and merchant versions are independent.
+One package. **Node.js 22+**, CommonJS and ES modules, built-in TypeScript declarations, **no runtime dependencies**. MIT licensed. SDK **2.8.1** targets merchant API **v1**, tested against the merchant **9.4.5** API contract. SDK and merchant versions are independent.
 
 
 ## Marketplace · merchant 8.0.0+
@@ -35,7 +35,7 @@ Use this SDK on your **server**, not in a browser or mobile app. API keys must n
 
 ### Without npm (manual download)
 
-1. [Download the prebuilt SDK 2.8.0](https://github.com/whollycrypto-com/whollycrypto-node-sdk/releases/download/v2.8.0/whollycrypto-2.8.0.tgz).
+1. [Download the prebuilt SDK 2.8.1](https://github.com/whollycrypto-com/whollycrypto-node-sdk/releases/download/v2.8.1/whollycrypto-2.8.1.tgz).
 2. Extract the archive and rename its `package` folder to `whollycrypto-node-sdk`. Put it beside your application script.
 3. Keep `package.json` and the complete `dist/` folder together. Import the local entrypoint:
 
